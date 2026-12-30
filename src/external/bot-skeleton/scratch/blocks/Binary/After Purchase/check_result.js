@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.contract_check_result = {
     init() {
@@ -59,6 +60,6 @@ window.Blockly.Blocks.contract_check_result = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.contract_check_result = block => {
     const checkWith = block.getFieldValue('CHECK_RESULT');
 
-    const code = `Bot.isResult('${checkWith}')`;
+    const code = `Bot.isResult(${toStringCode(checkWith)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

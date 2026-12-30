@@ -13,6 +13,7 @@ import {
     runIrreversibleEvents,
     setCurrency,
 } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.trade_definition_tradeoptions = {
     durations: [],
@@ -645,9 +646,9 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_tradeopt
     const getBarrierValue = (barrier_offset_type, value) => {
         // Variables should not be encapsulated in quotes
         if (/^(\d+(\.\d+)?)$/.test(value)) {
-            return barrier_offset_type === 'absolute' ? `'${value}'` : `'${barrier_offset_type}${value}'`;
+            return barrier_offset_type === 'absolute' ? `'${value}'` : toStringCode(`${barrier_offset_type}${value}`);
         }
-        return barrier_offset_type === 'absolute' ? value : `'${barrier_offset_type}' + ${value}`;
+        return barrier_offset_type === 'absolute' ? value : `${toStringCode(barrier_offset_type)} + ${value}`;
     };
 
     let prediction_value, barrier_offset_value, second_barrier_offset_value;
@@ -687,7 +688,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_tradeopt
         Bot.start({
             limitations        : BinaryBotPrivateLimitations,
             duration           : ${duration_value},
-            duration_unit      : '${duration_type}',
+            duration_unit      : ${toStringCode(duration_type)},
             currency           : '${currency}',
             amount             : ${stake_amount},
             prediction         : ${prediction_value || 'undefined'},

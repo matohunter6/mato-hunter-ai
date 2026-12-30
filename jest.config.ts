@@ -199,9 +199,10 @@ const config: Config = {
 
     // An array of regexp pattern strings that are matched against all source file paths, matched files will skip transformation
     // react-router@8 ships ESM-only; force babel-jest to transform it and its ESM deps
-    // (cookie-es, and @remix-run/route-pattern added in 8.5.1).
+    // (cookie-es, and @remix-run/route-pattern added in 8.5.1). html-react-parser@6 loads domhandler and
+    // domelementtype, which are ESM-only too; the root install nests them under both parsers, so those are listed as well.
     transformIgnorePatterns: [
-        '/node_modules/(?!(@deriv-com/ui|react-router|cookie-es|@remix-run/route-pattern)/)',
+        '/node_modules/(?!(@deriv-com/ui|react-router|cookie-es|@remix-run/route-pattern|html-react-parser|html-dom-parser|domhandler|domelementtype)/)',
     ],
 
     // An array of regexp pattern strings that are matched against all modules before the module loader will automatically return a mock for them

@@ -12,6 +12,16 @@ export const expectPositiveInteger = (num, msg) => {
     return num;
 };
 
+export const getTickDelay = tick_value => {
+    if (!Number.isFinite(tick_value)) {
+        throw createError(
+            'PositiveIntegerExpected',
+            localize('Invalid Input {{ input_value }}.', { input_value: tick_value })
+        );
+    }
+    return tick_value <= 0 ? 0 : Math.ceil(tick_value);
+};
+
 const expectOptions = options => {
     const { symbol, contractTypes } = options;
 
@@ -54,3 +64,12 @@ export const expectCandles = candles => {
     }
     return candles;
 };
+
+const CANDLE_FIELDS = ['open', 'high', 'low', 'close', 'epoch'];
+const INDICATOR_RESULTS = ['0', '1', '2'];
+
+// The strategy supplies the field name, so read only known fields.
+export const getCandleField = (candle, field) => (CANDLE_FIELDS.includes(field) ? candle[field] : undefined);
+
+export const getIndicatorResult = (result, field) =>
+    INDICATOR_RESULTS.includes(String(field)) ? result[field] : undefined;

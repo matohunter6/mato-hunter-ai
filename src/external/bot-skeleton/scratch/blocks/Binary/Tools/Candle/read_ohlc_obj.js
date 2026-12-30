@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../../constants/config';
 import { modifyContextMenu } from '../../../../utils';
+import { toStringCode } from '../../../../utils/field-code';
 
 window.Blockly.Blocks.read_ohlc_obj = {
     init() {
@@ -57,6 +58,6 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.read_ohlc_obj = block => 
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || '{}';
 
-    const code = `Bot.candleField(${ohlcObj}, '${ohlcField}')`;
+    const code = `Bot.candleField(${ohlcObj}, ${toStringCode(ohlcField)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

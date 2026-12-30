@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.lists_sort = {
     init() {
@@ -93,6 +94,6 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.lists_sort = block => {
         ]
     );
 
-    const code = `${list}.sort().slice(0).sort(${getCompareFunctionName}("${type}", ${direction}))`;
+    const code = `${list}.sort().slice(0).sort(${getCompareFunctionName}(${toStringCode(type)}, ${direction}))`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_FUNCTION_CALL];
 };

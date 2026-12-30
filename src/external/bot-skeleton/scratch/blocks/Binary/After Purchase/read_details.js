@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.read_details = {
     init() {
@@ -40,6 +41,6 @@ window.Blockly.Blocks.read_details = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.read_details = block => {
     const detailIndex = block.getFieldValue('DETAIL_INDEX');
 
-    const code = `Bot.readDetails(${detailIndex})`;
+    const code = `Bot.readDetails(${toNumberCode(detailIndex)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

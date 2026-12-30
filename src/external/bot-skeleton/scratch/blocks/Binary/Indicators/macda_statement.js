@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.macda_statement = {
     protected_statements: ['STATEMENT'],
@@ -77,7 +78,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.macda_statement = block =
         fastEmaPeriod: ${fast_ema_period},
         slowEmaPeriod: ${slow_ema_period},
         signalEmaPeriod: ${signal_ema_period},
-    }, ${macd_field});\n`;
+    }, ${toNumberCode(macd_field)});\n`;
 
     return code;
 };

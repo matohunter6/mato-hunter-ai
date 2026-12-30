@@ -12,6 +12,7 @@ import {
     runIrreversibleEvents,
     setCurrency,
 } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.trade_definition_accumulator = {
     init() {
@@ -300,7 +301,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_accumula
     const code = `
         Bot.start({
             limitations        : BinaryBotPrivateLimitations,
-            growth_rate        : ${growth_rate},
+            growth_rate        : ${toNumberCode(growth_rate)},
             currency           : '${currency}',
             amount             : ${stake_amount},
             limit_order        : ${JSON.stringify(limit_order)},

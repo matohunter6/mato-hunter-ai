@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { appendCollapsedMainBlocksFields, excludeOptionFromContextMenu, modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 import { purchase } from '../../images';
 
 window.Blockly.Blocks.before_purchase = {
@@ -80,7 +81,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.before_purchase = block =
     const stack = window.Blockly.JavaScript.javascriptGenerator.statementToCode(block, 'BEFOREPURCHASE_STACK');
 
     const code = `BinaryBotPrivateBeforePurchase = function BinaryBotPrivateBeforePurchase() {
-        Bot.highlightBlock('${block.id}');
+        Bot.highlightBlock(${toStringCode(block.id)});
         ${stack}
     };\n`;
     return code;

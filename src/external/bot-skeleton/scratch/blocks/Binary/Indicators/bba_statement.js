@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.bba_statement = {
     protected_statements: ['STATEMENT'],
@@ -76,7 +77,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.bba_statement = block => 
         periods: ${period}, 
         stdDevUp: ${std_dev_up}, 
         stdDevDown: ${std_dev_down} 
-    }, ${bb_result});\n`;
+    }, ${toNumberCode(bb_result)});\n`;
 
     return code;
 };

@@ -6,7 +6,7 @@ import { getLast } from '../../../utils/binary-utils';
 import { observer as globalObserver } from '../../../utils/observer';
 import { api_base } from '../../api/api-base';
 import { getDirection, getLastDigit } from '../utils/helpers';
-import { expectPositiveInteger } from '../utils/sanitize';
+import { expectPositiveInteger, getCandleField, getTickDelay } from '../utils/sanitize';
 import * as constants from './state/constants';
 
 let tickListenerKey;
@@ -111,7 +111,7 @@ export default Engine =>
             return new Promise(resolve =>
                 this.$scope.ticksService
                     .request({ symbol: this.symbol, granularity })
-                    .then(ohlc => resolve(field ? ohlc.map(o => o[field]) : ohlc))
+                    .then(ohlc => resolve(field ? ohlc.map(o => getCandleField(o, field)) : ohlc))
             );
         }
 
@@ -208,6 +208,7 @@ export default Engine =>
         }
 
         async getDelayTickValue(tick_value) {
+            const delay_ticks = getTickDelay(tick_value);
             return new Promise((resolve, reject) => {
                 try {
                     const ticks = [];
@@ -225,14 +226,14 @@ export default Engine =>
                     const watchTicks = tick_list => {
                         ticks.push(tick_list);
                         const current_tick = ticks.length;
-                        if (current_tick === tick_value) {
+                        if (current_tick === delay_ticks) {
                             resolveAndExit();
                         }
                     };
 
                     const delayExecution = tick_list => watchTicks(tick_list);
 
-                    if (Number(tick_value) <= 0) resolveAndExit();
+                    if (delay_ticks === 0) resolveAndExit();
                     this.$scope.ticksService.monitor({ symbol, callback: delayExecution });
                 } catch (error) {
                     reject(new Error(`Failed to start tick monitoring: ${error.message}`));

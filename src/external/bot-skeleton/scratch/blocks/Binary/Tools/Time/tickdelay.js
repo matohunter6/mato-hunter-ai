@@ -1,14 +1,11 @@
 import { localize } from '@deriv-com/translations';
-import DBotStore from '../../../../dbot-store';
 import { evaluateExpression, modifyContextMenu } from '../../../../utils';
+
+const LITERAL_BLOCK_TYPES = ['math_number', 'math_number_positive', 'text'];
 
 Blockly.Blocks.tick_delay = {
     init() {
         this.jsonInit(this.definition());
-        const { client } = DBotStore.instance;
-        if (client && client.is_logged_in) {
-            this.workspace_to_code = Blockly.JavaScript.javascriptGenerator.workspaceToCode(Blockly.derivWorkspace);
-        }
     },
     definition() {
         return {
@@ -49,12 +46,17 @@ Blockly.Blocks.tick_delay = {
     getRequiredValueInputs() {
         return {
             TICKDELAYVALUE: input_value => {
-                const evaluated_result = evaluateExpression(input_value);
+                // An empty input runs with the generator's default of 1 tick.
+                if (!input_value) {
+                    return false;
+                }
+                const target_block = this.getInputTargetBlock('TICKDELAYVALUE');
+                // Calculations and variables run only in the interpreter sandbox, so they are not evaluated here.
+                if (target_block && !LITERAL_BLOCK_TYPES.includes(target_block.type)) {
+                    return false;
+                }
+                const evaluated_result = target_block ? evaluateExpression(input_value) : 'invalid_input';
                 if (evaluated_result === 'invalid_input') {
-                    // this was done to check if any equation or varible assignment is present in the code.
-                    if (this.workspace_to_code && this.workspace_to_code.includes(input_value)) {
-                        return false;
-                    }
                     this.error_message = localize('Invalid Input {{ input_value }}.', { input_value });
                     return true;
                 }

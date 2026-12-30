@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.get_ohlc = {
     init() {
@@ -50,7 +51,7 @@ window.Blockly.Blocks.get_ohlc = {
 };
 window.Blockly.JavaScript.javascriptGenerator.forBlock.get_ohlc = block => {
     const selectedGranularity = block.getFieldValue('CANDLEINTERVAL_LIST');
-    const granularity = selectedGranularity === 'default' ? 'undefined' : selectedGranularity;
+    const granularity = selectedGranularity === 'default' ? 'undefined' : toNumberCode(selectedGranularity);
     const index =
         window.Blockly.JavaScript.javascriptGenerator.valueToCode(
             block,

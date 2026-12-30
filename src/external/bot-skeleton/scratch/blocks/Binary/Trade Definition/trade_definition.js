@@ -8,6 +8,7 @@ import {
     modifyContextMenu,
     runIrreversibleEvents,
 } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 import { defineContract } from '../../images';
 
 window.Blockly.Blocks.trade_definition = {
@@ -194,9 +195,9 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition = block 
     const code = `  
     BinaryBotPrivateInit = function BinaryBotPrivateInit() {
         Bot.init('${account}', {
-          symbol              : '${symbol}',
+          symbol              : ${toStringCode(symbol)},
           contractTypes       : ${JSON.stringify(contract_type_list)},
-          candleInterval      : '${candle_interval || 'FALSE'}',
+          candleInterval      : ${toStringCode(candle_interval || 'FALSE')},
           shouldRestartOnError: ${should_restart_on_error},
           timeMachineEnabled  : ${should_restart_on_buy_sell},
         });
@@ -204,7 +205,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition = block 
     };
       BinaryBotPrivateStart = function BinaryBotPrivateStart() {
         BinaryBotPrivateHasCalledTradeOptions = false;
-        Bot.highlightBlock('${block.id}');
+        Bot.highlightBlock(${toStringCode(block.id)});
         ${trade_options_statement.trim()}
       };\n`;
     return code;

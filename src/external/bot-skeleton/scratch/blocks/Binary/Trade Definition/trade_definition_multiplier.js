@@ -11,6 +11,7 @@ import {
     runIrreversibleEvents,
     setCurrency,
 } from '../../../utils';
+import { toNumberCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.trade_definition_multiplier = {
     init() {
@@ -342,7 +343,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_multipli
     const code = `
         Bot.start({
             limitations        : BinaryBotPrivateLimitations,
-            multiplier         : ${multiplier_value},
+            multiplier         : ${toNumberCode(multiplier_value)},
             currency           : '${currency}',
             amount             : ${stake_amount},
             limit_order        : ${JSON.stringify(limit_order)},

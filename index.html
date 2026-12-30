@@ -17,7 +17,7 @@
         <!-- End Google Tag Manager -->
 
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/png" href="<%= assetPrefix %>/logo.png" />
+        <link rel="icon" type="image/svg+xml" href="<%= assetPrefix %>/deriv-logo.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="title" content="Automate Your Trades | Deriv Bot" />
         <meta
@@ -33,37 +33,6 @@
         <style>
             :root {
                 font-size: 62.5%;
-            }
-            #mh-splash-overlay {
-                position: fixed;
-                inset: 0;
-                z-index: 99999;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: #0f172a;
-                animation: mh-splash-fade-out 0.5s ease-in-out 2s forwards;
-            }
-            #mh-splash-overlay .mh-splash-spinner {
-                box-sizing: content-box;
-                width: 50px;
-                height: 50px;
-                border: 5px solid #1e293b;
-                border-top-color: #38bdf8;
-                border-radius: 50%;
-                animation: mh-splash-spin 1s linear infinite;
-            }
-            @keyframes mh-splash-spin {
-                to {
-                    transform: rotate(360deg);
-                }
-            }
-            @keyframes mh-splash-fade-out {
-                to {
-                    opacity: 0;
-                    visibility: hidden;
-                    pointer-events: none;
-                }
             }
         </style>
     </head>
@@ -83,9 +52,6 @@
         <div id="modal_root" class="modal-root"></div>
         <div id="popup_root" class="popup-root"></div>
         <div id="root"></div>
-        <div id="mh-splash-overlay" aria-hidden="true">
-            <div class="mh-splash-spinner"></div>
-        </div>
         <!-- LiveChat script -->
         <script type="text/javascript" defer>
             window.__lc = window.__lc || {};

@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../../constants/config';
 import { emptyTextValidator, modifyContextMenu } from '../../../../utils';
+import { toStringCode } from '../../../../utils/field-code';
 
 window.Blockly.Blocks.notify = {
     init() {
@@ -78,6 +79,6 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.notify = block => {
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || `"${localize('<empty message>')}"`;
 
-    const code = `Bot.notify({ className: 'journal__text--${notificationType}', message: ${message}, sound: '${sound}', block_id: '${block.id}', variable_name: '${variable_name}' });\n`;
+    const code = `Bot.notify({ className: ${toStringCode(`journal__text--${notificationType}`)}, message: ${message}, sound: ${toStringCode(sound)}, block_id: ${toStringCode(block.id)}, variable_name: ${toStringCode(variable_name)} });\n`;
     return code;
 };

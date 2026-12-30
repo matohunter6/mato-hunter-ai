@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../constants/config';
 import { modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.check_direction = {
     init() {
@@ -41,6 +42,6 @@ window.Blockly.Blocks.check_direction = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.check_direction = block => {
     const checkWith = block.getFieldValue('CHECK_DIRECTION');
 
-    const code = `Bot.checkDirection('${checkWith}')`;
+    const code = `Bot.checkDirection(${toStringCode(checkWith)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

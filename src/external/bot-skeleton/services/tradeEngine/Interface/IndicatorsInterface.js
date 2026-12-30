@@ -9,6 +9,7 @@ import {
     simpleMovingAverage as sma,
     simpleMovingAverageArray as smaa,
 } from '@/external/indicators/index';
+import { getIndicatorResult } from '../utils/sanitize';
 
 const decorate = (f, input, tradeEngine, config, ...args) => {
     const pipSize = tradeEngine.getPipSize();
@@ -23,9 +24,10 @@ const getIndicatorsInterface = tradeEngine => {
         emaa: (input, periods) => decorate(emaa, input, tradeEngine, { periods }),
         rsi: (input, periods) => decorate(rsi, input, tradeEngine, { periods }),
         rsia: (input, periods) => decorate(rsia, input, tradeEngine, { periods }),
-        bb: (input, config, field) => decorate(bb, input, tradeEngine, config)[field],
-        bba: (input, config, field) => decorate(bba, input, tradeEngine, config).map(r => r[field]),
-        macda: (input, config, field) => decorate(macda, input, tradeEngine, config).map(r => r[field]),
+        bb: (input, config, field) => getIndicatorResult(decorate(bb, input, tradeEngine, config), field),
+        bba: (input, config, field) => decorate(bba, input, tradeEngine, config).map(r => getIndicatorResult(r, field)),
+        macda: (input, config, field) =>
+            decorate(macda, input, tradeEngine, config).map(r => getIndicatorResult(r, field)),
     };
 };
 

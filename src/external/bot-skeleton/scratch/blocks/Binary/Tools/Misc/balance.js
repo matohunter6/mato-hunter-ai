@@ -1,6 +1,7 @@
 import { localize } from '@deriv-com/translations';
 import { config } from '../../../../../constants/config';
 import { modifyContextMenu } from '../../../../utils';
+import { toStringCode } from '../../../../utils/field-code';
 
 window.Blockly.Blocks.balance = {
     init() {
@@ -51,6 +52,6 @@ window.Blockly.Blocks.balance = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.balance = block => {
     const balanceType = block.getFieldValue('BALANCE_TYPE');
 
-    const code = `Bot.getBalance('${balanceType}')`;
+    const code = `Bot.getBalance(${toStringCode(balanceType)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

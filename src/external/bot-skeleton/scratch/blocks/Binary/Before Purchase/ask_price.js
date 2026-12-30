@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.ask_price = {
     init() {
@@ -43,6 +44,6 @@ window.Blockly.Blocks.ask_price = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.ask_price = block => {
     const purchaseList = block.getFieldValue('PURCHASE_LIST');
 
-    const code = `Bot.getAskPrice('${purchaseList}')`;
+    const code = `Bot.getAskPrice(${toStringCode(purchaseList)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

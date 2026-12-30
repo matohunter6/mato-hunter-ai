@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 
 window.Blockly.Blocks.payout = {
     init() {
@@ -43,6 +44,6 @@ window.Blockly.Blocks.payout = {
 window.Blockly.JavaScript.javascriptGenerator.forBlock.payout = block => {
     const purchaseList = block.getFieldValue('PURCHASE_LIST');
 
-    const code = `Bot.getPayout('${purchaseList}')`;
+    const code = `Bot.getPayout(${toStringCode(purchaseList)})`;
     return [code, window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC];
 };

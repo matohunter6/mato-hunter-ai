@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { emptyTextValidator, modifyContextMenu } from '../../../../utils';
+import { toStringCode } from '../../../../utils/field-code';
 
 window.Blockly.Blocks.console = {
     init() {
@@ -64,6 +65,6 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.console = block => {
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || `"${localize('<empty message>')}"`;
 
-    const code = `Bot.console({ type: '${console_type}', message: ${message}});\n`;
+    const code = `Bot.console({ type: ${toStringCode(console_type)}, message: ${message}});\n`;
     return code;
 };

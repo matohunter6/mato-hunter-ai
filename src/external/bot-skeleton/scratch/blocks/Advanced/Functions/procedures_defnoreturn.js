@@ -1,5 +1,6 @@
 import { localize } from '@deriv-com/translations';
 import { appendCollapsedProcedureBlocksFields, modifyContextMenu } from '../../../utils';
+import { toStringCode } from '../../../utils/field-code';
 import { plusIconLight } from '../../images';
 
 window.Blockly.Blocks.procedures_defnoreturn = {
@@ -345,18 +346,19 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.procedures_defnoreturn = 
 
     let branch = window.Blockly.JavaScript.javascriptGenerator.statementToCode(block, 'STACK');
 
-    if (window.Blockly.JavaScript.STATEMENT_PREFIX) {
-        const id = block.id.replace(/\$/g, '$$$$'); // Issue 251.
+    // A replacer function keeps `$` in the block ID literal (Issue 251).
+    const getIdCode = () => toStringCode(block.id);
 
+    if (window.Blockly.JavaScript.STATEMENT_PREFIX) {
         branch =
             window.Blockly.JavaScript.prefixLines(
-                window.Blockly.JavaScript.STATEMENT_PREFIX.replace(/%1/g, `'${id}'`),
+                window.Blockly.JavaScript.STATEMENT_PREFIX.replace(/%1/g, getIdCode),
                 window.Blockly.JavaScript.INDENT
             ) + branch;
     }
 
     if (window.Blockly.JavaScript.INFINITE_LOOP_TRAP) {
-        branch = window.Blockly.JavaScript.INFINITE_LOOP_TRAP.replace(/%1/g, `'${block.id}'`) + branch;
+        branch = window.Blockly.JavaScript.INFINITE_LOOP_TRAP.replace(/%1/g, getIdCode) + branch;
     }
 
     let returnValue =

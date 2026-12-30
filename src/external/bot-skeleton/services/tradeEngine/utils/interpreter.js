@@ -6,6 +6,7 @@ import { observer as globalObserver } from '../../../utils/observer';
 import { api_base } from '../../api/api-base';
 import Interface from '../Interface';
 import { createScope } from './cliTools';
+import { guardFunctions, stripFunctions } from './sandbox';
 
 JSInterpreter.prototype.takeStateSnapshot = function () {
     const newStateStack = cloneThorough(this.stateStack, undefined, undefined, undefined, true);
@@ -77,7 +78,7 @@ const Interpreter = () => {
 
             func(...function_args.map(arg => js_interpreter.pseudoToNative(arg)))
                 .then(rv => {
-                    callback(js_interpreter.nativeToPseudo(rv));
+                    callback(js_interpreter.nativeToPseudo(stripFunctions(rv)));
                     loop();
                 })
                 .catch(e => {
@@ -99,16 +100,16 @@ const Interpreter = () => {
         const { getTicksInterface, alert, prompt, sleep, console: custom_console } = bot_interface;
         const ticks_interface = getTicksInterface;
 
-        js_interpreter.setProperty(scope, 'console', js_interpreter.nativeToPseudo(custom_console));
-        js_interpreter.setProperty(scope, 'alert', js_interpreter.nativeToPseudo(alert));
-        js_interpreter.setProperty(scope, 'prompt', js_interpreter.nativeToPseudo(prompt));
+        js_interpreter.setProperty(scope, 'console', js_interpreter.nativeToPseudo(guardFunctions(custom_console)));
+        js_interpreter.setProperty(scope, 'alert', js_interpreter.nativeToPseudo(guardFunctions(alert)));
+        js_interpreter.setProperty(scope, 'prompt', js_interpreter.nativeToPseudo(guardFunctions(prompt)));
         js_interpreter.setProperty(
             scope,
             'getPurchaseReference',
-            js_interpreter.nativeToPseudo(bot_interface.getPurchaseReference)
+            js_interpreter.nativeToPseudo(guardFunctions(bot_interface.getPurchaseReference))
         );
 
-        const pseudo_bot_interface = js_interpreter.nativeToPseudo(bot_interface);
+        const pseudo_bot_interface = js_interpreter.nativeToPseudo(guardFunctions(bot_interface));
 
         Object.entries(ticks_interface).forEach(([name, f]) =>
             js_interpreter.setProperty(pseudo_bot_interface, name, createAsync(js_interpreter, f))
@@ -117,13 +118,15 @@ const Interpreter = () => {
         js_interpreter.setProperty(
             pseudo_bot_interface,
             'start',
-            js_interpreter.nativeToPseudo((...args) => {
-                const { start } = bot_interface;
-                if (shouldRestartOnError(bot)) {
-                    $scope.startState = js_interpreter.takeStateSnapshot();
-                }
-                start(...args);
-            })
+            js_interpreter.nativeToPseudo(
+                guardFunctions((...args) => {
+                    const { start } = bot_interface;
+                    if (shouldRestartOnError(bot)) {
+                        $scope.startState = js_interpreter.takeStateSnapshot();
+                    }
+                    start(...args);
+                })
+            )
         );
 
         js_interpreter.setProperty(
