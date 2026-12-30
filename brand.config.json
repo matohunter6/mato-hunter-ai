@@ -1,11 +1,11 @@
 {
     "brand_name": "YourBrand",
-    "brand_domain": "yourbrand.com",
+    "brand_domain": "Mato Hunter AI",
     "brand_hostname": {
         "staging": "staging.yourbrand.com/dashboard",
         "production": "yourbrand.com/dashboard"
     },
-    "domain_name": "YourBrand.com",
+    "domain_name": "Mato Hunter AI",
     "colors": {
         "primary": "#1dbf38",
         "secondary": "#64748b",
