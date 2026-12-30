@@ -1,305 +1,121 @@
-<!doctype html>
-<html lang="en" dir="auto" class="light">
-    <head>
-        <!-- Google Tag Manager -->
-        <script>
-            (function (w, d, s, l, i) {
-                w[l] = w[l] || [];
-                w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-                var f = d.getElementsByTagName(s)[0],
-                    j = d.createElement(s),
-                    dl = l != 'dataLayer' ? '&l=' + l : '';
-                j.async = true;
-                j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-                f.parentNode.insertBefore(j, f);
-            })(window, document, 'script', 'dataLayer', 'GTM-KV9538TF');
-        </script>
-        <!-- End Google Tag Manager -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mato Hunter AI — Deriv Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #07090f;
+      color: #f4f7ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+    .splash {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 420px);
+      padding: 28px;
+      border-radius: 18px;
+      background: rgba(12, 16, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { color: #a7b3cc; font-size: 0.95rem; margin-bottom: 18px; }
+    .bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: #00e5ff;
+      transition: width 2.2s ease;
+    }
+    .actions { display: flex; gap: 10px; justify-content: center; }
+    a, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .primary { background: #00e5ff; color: #051018; }
+    .secondary { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <main class="splash">
+    <h1>Mato Hunter AI</h1>
+    <p id="status">Initializing splash screen...</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="actions">
+      <a class="primary" id="enterLink" href="https://app.deriv.com" target="_blank" rel="noopener">Enter Deriv Hub</a>
+      <button class="secondary" id="skipBtn" type="button">Skip</button>
+    </div>
+  </main>
 
-        <meta charset="UTF-8" />
-        <link rel="icon" type="image/png" href="<%= assetPrefix %>/logo.png" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-        <meta name="title" content="Automate Your Trades | Deriv Bot" />
-        <meta
-            name="description"
-            content="Import your current bot or learn how to create a trading bot from scratch with our detailed guides, FAQs, and tutorials. Start with a quick strategy!"
-        />
-        <meta property="og:title" content="Deriv Bot" />
-        <meta
-            property="og:description"
-            content="Import your current bot or learn how to create a trading bot from scratch with our detailed guides, FAQs, and tutorials. Start with a quick strategy!"
-        />
-        <title>Automate Your Trades | Deriv Bot</title>
-        <style>
-            :root {
-                font-size: 62.5%;
-            }
-            #mh-splash {
-                --mh-splash-bg: #070913;
-                --mh-splash-panel: rgba(14, 18, 32, 0.85);
-                --mh-splash-green: #00e676;
-                --mh-splash-cyan: #00f0ff;
-                --mh-splash-text: #ffffff;
-                --mh-splash-muted: #9aa4b8;
-                position: fixed;
-                inset: 0;
-                z-index: 9999;
-                display: grid;
-                place-items: center;
-                overflow: hidden;
-                color: var(--mh-splash-text);
-                background: radial-gradient(circle at center, #141b33 0%, var(--mh-splash-bg) 75%);
-                font-size: 16px;
-                font-family: Inter, system-ui, -apple-system, sans-serif;
-                transition: opacity 0.6s ease;
-            }
-            #mh-splash[hidden] {
-                display: none;
-            }
-            #mh-splash .mh-splash-canvas {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                pointer-events: none;
-            }
-            #mh-splash .mh-splash-card {
-                position: relative;
-                z-index: 2;
-                box-sizing: border-box;
-                width: min(90vw, 400px);
-                padding: 32px 28px;
-                border: 1px solid rgba(0, 230, 118, 0.35);
-                border-radius: 22px;
-                background: var(--mh-splash-panel);
-                box-shadow: 0 0 45px rgba(0, 240, 255, 0.16);
-                text-align: center;
-                backdrop-filter: blur(14px);
-            }
-            #mh-splash .mh-splash-logo {
-                width: 84px;
-                height: 84px;
-                margin: 0 auto 16px;
-                filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.55));
-            }
-            #mh-splash .mh-splash-title {
-                margin: 0;
-                font-size: 1.5em;
-                letter-spacing: 0.06em;
-                background: linear-gradient(90deg, #fff, var(--mh-splash-green));
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-            }
-            #mh-splash .mh-splash-status {
-                min-height: 1.2em;
-                margin: 9.6px 0 20px;
-                color: var(--mh-splash-muted);
-                font-size: 14.08px;
-            }
-            #mh-splash .mh-splash-bar-wrap {
-                width: 100%;
-                height: 7px;
-                overflow: hidden;
-                border-radius: 999px;
-                background: rgba(255, 255, 255, 0.12);
-            }
-            #mh-splash .mh-splash-bar {
-                width: 0%;
-                height: 100%;
-                background: linear-gradient(90deg, var(--mh-splash-cyan), var(--mh-splash-green));
-                transition: width 0.25s ease;
-            }
-            #mh-splash .mh-splash-actions {
-                display: flex;
-                justify-content: center;
-                gap: 9.6px;
-                margin-top: 20px;
-            }
-            #mh-splash .mh-splash-button {
-                padding: 8.8px 16px;
-                border: 1px solid rgba(255, 255, 255, 0.22);
-                border-radius: 10px;
-                background: transparent;
-                color: var(--mh-splash-text);
-                font-size: 13.12px;
-                cursor: pointer;
-            }
-            #mh-splash .mh-splash-button--primary {
-                border-color: var(--mh-splash-green);
-                color: var(--mh-splash-green);
-            }
-        </style>
-    </head>
+  <script>
+    const canvas = document.getElementById("bg");
+    const ctx = canvas.getContext("2d");
+    const dots = Array.from({ length: 60 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 2 + 1,
+      vy: Math.random() * 0.0015 + 0.0005
+    }));
 
-    <body class="body theme theme--light">
-        <!-- Google Tag Manager (noscript) -->
-        <noscript
-            ><iframe
-                src="https://www.googletagmanager.com/ns.html?id=GTM-KV9538TF"
-                height="0"
-                width="0"
-                style="display: none; visibility: hidden"
-            ></iframe
-        ></noscript>
-        <!-- End Google Tag Manager (noscript) -->
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
 
-        <div id="modal_root" class="modal-root"></div>
-        <div id="popup_root" class="popup-root"></div>
-        <div id="root"></div>
-        <div id="mh-splash" role="status" aria-live="polite">
-            <canvas class="mh-splash-canvas" aria-hidden="true"></canvas>
-            <div class="mh-splash-card">
-                <svg class="mh-splash-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                    <circle cx="50" cy="50" r="42" stroke="#00f0ff" stroke-width="2" opacity="0.45" />
-                    <path d="M50 20v60M20 50h60M29 29l42 42M71 29L29 71" stroke="#00e676" stroke-width="2" opacity="0.35" />
-                    <circle cx="50" cy="50" r="14" fill="#00e676" fill-opacity="0.22" stroke="#00e676" stroke-width="2.5" />
-                </svg>
-                <h1 class="mh-splash-title">MATO HUNTER AI</h1>
-                <div class="mh-splash-status">Initializing neural core...</div>
-                <div class="mh-splash-bar-wrap" aria-hidden="true">
-                    <div class="mh-splash-bar"></div>
-                </div>
-                <div class="mh-splash-actions">
-                    <button class="mh-splash-button mh-splash-button--primary" type="button" data-mh-splash-enter>
-                        Enter Deriv Hub
-                    </button>
-                    <button class="mh-splash-button" type="button" data-mh-splash-replay>Replay</button>
-                </div>
-            </div>
-        </div>
-        <script>
-            (() => {
-                const steps = [
-                    'Initializing neural core...',
-                    'Verifying Deriv API session...',
-                    'Syncing bot matrix...',
-                    'Ready — launching...',
-                ];
-                const splash = document.getElementById('mh-splash');
-                const bar = splash.querySelector('.mh-splash-bar');
-                const status = splash.querySelector('.mh-splash-status');
-                const canvas = splash.querySelector('.mh-splash-canvas');
-                const context = canvas.getContext('2d');
-                let index = 0;
-                let sequenceTimer;
-                let hideTimer;
-                let animationFrame;
-                let dots = [];
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(0, 229, 255, 0.65)";
+      for (const d of dots) {
+        d.y += d.vy;
+        if (d.y > 1) d.y = 0;
+        ctx.beginPath();
+        ctx.arc(d.x * canvas.width, d.y * canvas.height, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
 
-                function resizeCanvas() {
-                    canvas.width = window.innerWidth;
-                    canvas.height = window.innerHeight;
-                    dots = Array.from({ length: 45 }, () => ({
-                        x: Math.random() * canvas.width,
-                        y: Math.random() * canvas.height,
-                        vx: (Math.random() - 0.5) * 0.6,
-                        vy: (Math.random() - 0.5) * 0.6,
-                        radius: Math.random() * 2 + 1,
-                    }));
-                }
+    const fill = document.getElementById("fill");
+    const status = document.getElementById("status");
+    const openDeriv = () => {
+      status.textContent = "Ready — opening Deriv Hub...";
+      window.open("https://app.deriv.com", "_blank", "noopener");
+    };
 
-                function draw() {
-                    context.clearRect(0, 0, canvas.width, canvas.height);
-                    context.fillStyle = 'rgba(0, 240, 255, 0.65)';
-                    for (const dot of dots) {
-                        dot.x = (dot.x + dot.vx + canvas.width) % canvas.width;
-                        dot.y = (dot.y + dot.vy + canvas.height) % canvas.height;
-                        context.beginPath();
-                        context.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-                        context.fill();
-                    }
-                    animationFrame = window.requestAnimationFrame(draw);
-                }
-
-                function stopAnimation() {
-                    window.removeEventListener('resize', resizeCanvas);
-                    if (animationFrame !== undefined) {
-                        window.cancelAnimationFrame(animationFrame);
-                        animationFrame = undefined;
-                    }
-                }
-
-                function goToDeriv() {
-                    window.clearInterval(sequenceTimer);
-                    window.clearTimeout(hideTimer);
-                    splash.style.opacity = '0';
-                    hideTimer = window.setTimeout(() => {
-                        splash.style.display = 'none';
-                        stopAnimation();
-                    }, 450);
-                }
-
-                function startSequence() {
-                    window.clearInterval(sequenceTimer);
-                    window.clearTimeout(hideTimer);
-                    index = 0;
-                    splash.style.display = 'grid';
-                    splash.style.opacity = '1';
-                    bar.style.width = '0%';
-                    status.textContent = steps[0];
-                    if (context && animationFrame === undefined) {
-                        window.addEventListener('resize', resizeCanvas);
-                        resizeCanvas();
-                        draw();
-                    }
-                    sequenceTimer = window.setInterval(() => {
-                        index += 1;
-                        bar.style.width = `${Math.min(100, Math.round((index / steps.length) * 100))}%`;
-                        status.textContent = steps[Math.min(index, steps.length - 1)];
-                        if (index >= steps.length) {
-                            window.clearInterval(sequenceTimer);
-                            hideTimer = window.setTimeout(goToDeriv, 600);
-                        }
-                    }, 800);
-                }
-
-                splash.querySelector('[data-mh-splash-enter]').addEventListener('click', goToDeriv);
-                splash.querySelector('[data-mh-splash-replay]').addEventListener('click', startSequence);
-                startSequence();
-            })();
-        </script>
-        <!-- LiveChat script -->
-        <script type="text/javascript" defer>
-            window.__lc = window.__lc || {};
-            window.__lc.license = 12049137;
-            window.__lc.asyncInit = true;
-            (function (n, t, c) {
-                function i(n) {
-                    return e._h ? e._h.apply(null, n) : e._q.push(n);
-                }
-                var e = {
-                    _q: [],
-                    _h: null,
-                    _v: '2.0',
-                    on: function () {
-                        i(['on', c.call(arguments)]);
-                    },
-                    once: function () {
-                        i(['once', c.call(arguments)]);
-                    },
-                    off: function () {
-                        i(['off', c.call(arguments)]);
-                    },
-                    get: function () {
-                        if (!e._h) throw new Error('[LiveChatWidget] You can’t use getters before load.');
-                        return i(['get', c.call(arguments)]);
-                    },
-                    call: function () {
-                        i(['call', c.call(arguments)]);
-                    },
-                    init: function () {
-                        setTimeout(() => {
-                            var n = t.createElement('script');
-                            ((n.async = !0),
-                                (n.type = 'text/javascript'),
-                                (n.src = 'https://cdn.livechatinc.com/tracking.js'),
-                                t.head.appendChild(n));
-                        }, 3000);
-                    },
-                };
-                (!n.__lc.asyncInit && e.init(), (n.LiveChatWidget = n.LiveChatWidget || e));
-            })(window, document, [].slice);
-        </script>
-        <!-- End LiveChat script -->
-    </body>
+    requestAnimationFrame(() => { fill.style.width = "100%"; });
+    const timer = setTimeout(() => { status.textContent = "Ready — tap Enter Deriv Hub."; }, 2300);
+    document.getElementById("skipBtn").addEventListener("click", () => {
+      clearTimeout(timer);
+      fill.style.width = "100%";
+      openDeriv();
+    });
+  </script>
+</body>
 </html>
