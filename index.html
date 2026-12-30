@@ -1,121 +1,304 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mato Hunter AI — Deriv Hub</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #07090f;
-      color: #f4f7ff;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-    }
-    .splash {
-      position: relative;
-      z-index: 1;
-      width: min(92vw, 420px);
-      padding: 28px;
-      border-radius: 18px;
-      background: rgba(12, 16, 28, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      text-align: center;
-    }
-    h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    p { color: #a7b3cc; font-size: 0.95rem; margin-bottom: 18px; }
-    .bar {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-    .fill {
-      height: 100%;
-      width: 0%;
-      background: #00e5ff;
-      transition: width 2.2s ease;
-    }
-    .actions { display: flex; gap: 10px; justify-content: center; }
-    a, button {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .primary { background: #00e5ff; color: #051018; }
-    .secondary { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  </style>
-</head>
-<body>
-  <canvas id="bg"></canvas>
-  <main class="splash">
-    <h1>Mato Hunter AI</h1>
-    <p id="status">Initializing splash screen...</p>
-    <div class="bar"><div class="fill" id="fill"></div></div>
-    <div class="actions">
-      <a class="primary" id="enterLink" href="https://app.deriv.com" target="_blank" rel="noopener">Enter Deriv Hub</a>
-      <button class="secondary" id="skipBtn" type="button">Skip</button>
-    </div>
-  </main>
+<!doctype html>
+<html lang="en" dir="auto" class="light">
+    <head>
+        <!-- Google Tag Manager -->
+        <script>
+            (function (w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+                var f = d.getElementsByTagName(s)[0],
+                    j = d.createElement(s),
+                    dl = l != 'dataLayer' ? '&l=' + l : '';
+                j.async = true;
+                j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+                f.parentNode.insertBefore(j, f);
+            })(window, document, 'script', 'dataLayer', 'GTM-KV9538TF');
+        </script>
+        <!-- End Google Tag Manager -->
 
-  <script>
-    const canvas = document.getElementById("bg");
-    const ctx = canvas.getContext("2d");
-    const dots = Array.from({ length: 60 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 2 + 1,
-      vy: Math.random() * 0.0015 + 0.0005
-    }));
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="<%= assetPrefix %>/logo.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta name="title" content="Automate Your Trades | Deriv Bot" />
+        <meta
+            name="description"
+            content="Import your current bot or learn how to create a trading bot from scratch with our detailed guides, FAQs, and tutorials. Start with a quick strategy!"
+        />
+        <meta property="og:title" content="Deriv Bot" />
+        <meta
+            property="og:description"
+            content="Import your current bot or learn how to create a trading bot from scratch with our detailed guides, FAQs, and tutorials. Start with a quick strategy!"
+        />
+        <title>Automate Your Trades | Deriv Bot</title>
+        <style>
+            :root {
+                font-size: 62.5%;
+            }
+            #mh-splash-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 99999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                background: #060a14;
+                color: #f1f5f9;
+                font-family: Inter, system-ui, -apple-system, sans-serif;
+                transition: opacity 0.5s ease, visibility 0.5s ease;
+            }
+            #mh-splash-overlay.mh-splash-done {
+                visibility: hidden;
+                opacity: 0;
+                pointer-events: none;
+            }
+            #mh-splash-overlay .mh-splash-canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+            }
+            #mh-splash-overlay .mh-splash-skip {
+                position: absolute;
+                z-index: 2;
+                top: 16px;
+                right: 16px;
+                padding: 6px 12px;
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.1);
+                color: #f1f5f9;
+                font-size: 12px;
+                cursor: pointer;
+            }
+            #mh-splash-overlay .mh-splash-card {
+                position: relative;
+                z-index: 1;
+                box-sizing: border-box;
+                width: min(92vw, 400px);
+                padding: 24px;
+                border: 1px solid rgba(0, 240, 255, 0.35);
+                border-radius: 20px;
+                background: rgba(10, 18, 36, 0.82);
+                box-shadow: 0 0 36px rgba(0, 240, 255, 0.16);
+                text-align: center;
+            }
+            #mh-splash-overlay .mh-splash-illustration {
+                display: block;
+                width: min(60vw, 240px);
+                height: 128px;
+                margin: 0 auto 8px;
+            }
+            #mh-splash-overlay .mh-splash-stage {
+                color: #67e8f9;
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+            }
+            #mh-splash-overlay .mh-splash-title {
+                margin: 0;
+                color: #ffffff;
+                font-size: 24px;
+                font-weight: 800;
+                letter-spacing: 0.025em;
+            }
+            #mh-splash-overlay .mh-splash-status {
+                margin: 4px 0 0;
+                color: #cbd5e1;
+                font-size: 12px;
+            }
+            #mh-splash-overlay .mh-splash-bar {
+                height: 8px;
+                overflow: hidden;
+                border-radius: 999px;
+                margin: 14px 0;
+                background: rgba(255, 255, 255, 0.1);
+            }
+            #mh-splash-overlay .mh-splash-fill {
+                width: 0%;
+                height: 100%;
+                background: linear-gradient(90deg, #00f0ff, #00e676);
+                transition: width 0.15s linear;
+            }
+            #mh-splash-overlay .mh-splash-percent {
+                color: #67e8f9;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: 12px;
+            }
+        </style>
+    </head>
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
+    <body class="body theme theme--light">
+        <!-- Google Tag Manager (noscript) -->
+        <noscript
+            ><iframe
+                src="https://www.googletagmanager.com/ns.html?id=GTM-KV9538TF"
+                height="0"
+                width="0"
+                style="display: none; visibility: hidden"
+            ></iframe
+        ></noscript>
+        <!-- End Google Tag Manager (noscript) -->
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(0, 229, 255, 0.65)";
-      for (const d of dots) {
-        d.y += d.vy;
-        if (d.y > 1) d.y = 0;
-        ctx.beginPath();
-        ctx.arc(d.x * canvas.width, d.y * canvas.height, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      requestAnimationFrame(draw);
-    }
-    draw();
+        <div id="modal_root" class="modal-root"></div>
+        <div id="popup_root" class="popup-root"></div>
+        <div id="root"></div>
+        <div id="mh-splash-overlay" role="dialog" aria-label="Loading Mato Hunter AI">
+            <canvas class="mh-splash-canvas" aria-hidden="true"></canvas>
+            <button class="mh-splash-skip" type="button" data-mh-splash-skip>Skip</button>
+            <div class="mh-splash-card">
+                <svg viewBox="0 0 400 220" class="mh-splash-illustration" aria-hidden="true">
+                    <g opacity="0.9">
+                        <rect x="115" y="105" width="12" height="42" rx="2" fill="#ff1744" />
+                        <rect x="145" y="82" width="12" height="62" rx="2" fill="#00e676" />
+                        <rect x="175" y="94" width="12" height="48" rx="2" fill="#00f0ff" />
+                        <rect x="205" y="68" width="12" height="72" rx="2" fill="#00e676" />
+                        <rect x="235" y="88" width="12" height="54" rx="2" fill="#ff1744" />
+                        <rect x="265" y="78" width="12" height="60" rx="2" fill="#00f0ff" />
+                    </g>
+                    <path
+                        fill="none"
+                        stroke="#00f0ff"
+                        stroke-width="3"
+                        d="M110 155 C72 146, 65 95, 108 66 C135 32, 205 24, 248 48 C302 44, 336 86, 318 136 C306 162, 274 170, 242 164 C222 188, 198 202, 190 212"
+                    />
+                </svg>
+                <div class="mh-splash-stage">Stage 1 Overlay</div>
+                <h1 class="mh-splash-title">MATO HUNTER AI</h1>
+                <p class="mh-splash-status" data-mh-splash-status>Initializing overlay...</p>
+                <div class="mh-splash-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+                    <div class="mh-splash-fill" data-mh-splash-fill></div>
+                </div>
+                <div class="mh-splash-percent" data-mh-splash-percent>0%</div>
+            </div>
+        </div>
+        <script>
+            (() => {
+                const overlay = document.getElementById('mh-splash-overlay');
+                if (!overlay) return;
 
-    const fill = document.getElementById("fill");
-    const status = document.getElementById("status");
-    const openDeriv = () => {
-      status.textContent = "Ready — opening Deriv Hub...";
-      window.open("https://app.deriv.com", "_blank", "noopener");
-    };
+                const fill = overlay.querySelector('[data-mh-splash-fill]');
+                const percent = overlay.querySelector('[data-mh-splash-percent]');
+                const status = overlay.querySelector('[data-mh-splash-status]');
+                const canvas = overlay.querySelector('.mh-splash-canvas');
+                let context;
+                let done = false;
+                let animationFrame;
+                let progressTimer;
+                let hardTimeout;
+                let points = [];
 
-    requestAnimationFrame(() => { fill.style.width = "100%"; });
-    const timer = setTimeout(() => { status.textContent = "Ready — tap Enter Deriv Hub."; }, 2300);
-    document.getElementById("skipBtn").addEventListener("click", () => {
-      clearTimeout(timer);
-      fill.style.width = "100%";
-      openDeriv();
-    });
-  </script>
-</body>
+                function finishOverlay() {
+                    if (done) return;
+                    done = true;
+                    window.clearInterval(progressTimer);
+                    window.clearTimeout(hardTimeout);
+                    window.removeEventListener('resize', resizeCanvas);
+                    window.removeEventListener('error', finishOverlay);
+                    if (animationFrame !== undefined) {
+                        window.cancelAnimationFrame(animationFrame);
+                    }
+                    overlay.classList.add('mh-splash-done');
+                }
+
+                window.addEventListener('error', finishOverlay, { once: true });
+                hardTimeout = window.setTimeout(finishOverlay, 5500);
+                overlay.querySelector('[data-mh-splash-skip]').addEventListener('click', finishOverlay);
+
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+
+                function draw() {
+                    if (done || !context) return;
+                    context.clearRect(0, 0, canvas.width, canvas.height);
+                    context.fillStyle = 'rgba(0, 240, 255, 0.7)';
+                    for (const point of points) {
+                        point.x = (point.x + point.vx + canvas.width) % canvas.width;
+                        point.y = (point.y + point.vy + canvas.height) % canvas.height;
+                        context.beginPath();
+                        context.arc(point.x, point.y, 1.8, 0, Math.PI * 2);
+                        context.fill();
+                    }
+                    animationFrame = window.requestAnimationFrame(draw);
+                }
+
+                try {
+                    context = canvas.getContext('2d');
+                    resizeCanvas();
+                    window.addEventListener('resize', resizeCanvas);
+                    points = Array.from({ length: 36 }, () => ({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        vx: (Math.random() - 0.5) * 0.6,
+                        vy: (Math.random() - 0.5) * 0.6,
+                    }));
+                    draw();
+
+                    const start = performance.now();
+                    const duration = 3200;
+                    progressTimer = window.setInterval(() => {
+                        const progress = Math.min(100, ((performance.now() - start) / duration) * 100);
+                        fill.style.width = `${progress}%`;
+                        fill.parentElement.setAttribute('aria-valuenow', String(Math.floor(progress)));
+                        percent.textContent = `${Math.floor(progress)}%`;
+                        status.textContent =
+                            progress < 50 ? 'Syncing neural nodes...' : 'Unlocking trading hub...';
+                        if (progress >= 100) {
+                            window.clearInterval(progressTimer);
+                            window.setTimeout(finishOverlay, 250);
+                        }
+                    }, 60);
+                } catch {
+                    finishOverlay();
+                }
+            })();
+        </script>
+        <!-- LiveChat script -->
+        <script type="text/javascript" defer>
+            window.__lc = window.__lc || {};
+            window.__lc.license = 12049137;
+            window.__lc.asyncInit = true;
+            (function (n, t, c) {
+                function i(n) {
+                    return e._h ? e._h.apply(null, n) : e._q.push(n);
+                }
+                var e = {
+                    _q: [],
+                    _h: null,
+                    _v: '2.0',
+                    on: function () {
+                        i(['on', c.call(arguments)]);
+                    },
+                    once: function () {
+                        i(['once', c.call(arguments)]);
+                    },
+                    off: function () {
+                        i(['off', c.call(arguments)]);
+                    },
+                    get: function () {
+                        if (!e._h) throw new Error('[LiveChatWidget] You can’t use getters before load.');
+                        return i(['get', c.call(arguments)]);
+                    },
+                    call: function () {
+                        i(['call', c.call(arguments)]);
+                    },
+                    init: function () {
+                        setTimeout(() => {
+                            var n = t.createElement('script');
+                            ((n.async = !0),
+                                (n.type = 'text/javascript'),
+                                (n.src = 'https://cdn.livechatinc.com/tracking.js'),
+                                t.head.appendChild(n));
+                        }, 3000);
+                    },
+                };
+                (!n.__lc.asyncInit && e.init(), (n.LiveChatWidget = n.LiveChatWidget || e));
+            })(window, document, [].slice);
+        </script>
+        <!-- End LiveChat script -->
+    </body>
 </html>
